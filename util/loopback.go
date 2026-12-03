@@ -22,6 +22,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -144,7 +145,7 @@ func (lh *AuthorizationCodeLocalhost) ListenAndServe(address string) (serverAddr
 	go func() {
 		// Start Listed and Serve
 		if err := lh.server.Serve(*listener); err != nil && err != http.ErrServerClosed {
-			fmt.Printf("Could not listen on address: %v. Error: %v\n", lh.addr, err)
+			fmt.Fprintf(os.Stderr, "Could not listen on address: %v. Error: %v\n", lh.addr, err)
 		}
 	}()
 

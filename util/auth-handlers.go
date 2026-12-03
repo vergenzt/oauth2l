@@ -19,6 +19,7 @@ package util
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"strings"
 	"time"
 
@@ -56,21 +57,21 @@ func Get3LOAuthorizationHandler(state string, consentSettings ConsentPageSetting
 	return authhandler.AuthorizationHandler(Get3LOAuthHandler(state, consentSettings, authCodeServer))
 }
 
-// authorization3LOOutOfBand prints the authorization URL on stdout
+// authorization3LOOutOfBand prints the authorization URL on stderr
 // and reads the authorization code from stdin.
 //
 // Note that the "state" parameter is used to prevent CSRF attacks.
 // For convenience, authorization3LOOutOfBand returns a pre-configured state
 // instead of requiring the user to copy it from the browser.
 func authorization3LOOutOfBand(state string, authCodeURL string) (string, string, error) {
-	fmt.Printf("Go to the following link in your browser:\n\n   %s\n\n", authCodeURL)
-	fmt.Println("Enter authorization code:")
+	fmt.Fprintf(os.Stderr, "Go to the following link in your browser:\n\n   %s\n\n", authCodeURL)
+	fmt.Fprintln(os.Stderr, "Enter authorization code:")
 	var code string
 	fmt.Scanln(&code)
 	return code, state, nil
 }
 
-// authorization3LOLoopback prints the authorization URL on stdout
+// authorization3LOLoopback prints the authorization URL on stderr
 // and redirects the user to the authCodeURL in a new browser's tab.
 // if `DisableAutoOpenConsentPage` is set, then the user is instructed
 // to manually open the authCodeURL in a new browser's tab.
@@ -91,17 +92,17 @@ func authorization3LOLoopback(authCodeURL string, consentSettings ConsentPageSet
 	if started, _ := (*authCodeServer).WaitForListeningAndServing(maxWaitForListenAndServe); started {
 		// (Step 2) Provide access to the consent page
 		if consentSettings.DisableAutoOpenConsentPage { // Auto open consent disabled
-			fmt.Println("Go to the following link in your browser:")
-			fmt.Println("\n", authCodeURL)
+			fmt.Fprintln(os.Stderr, "Go to the following link in your browser:")
+			fmt.Fprintln(os.Stderr, "\n", authCodeURL)
 		} else { // Auto open consent
 			b := Browser{}
 			if be := b.OpenURL(authCodeURL); be != nil {
-				fmt.Println("Your browser could not be opened to visit:")
-				fmt.Println("\n", authCodeURL)
-				fmt.Println("\nError:", be)
+				fmt.Fprintln(os.Stderr, "Your browser could not be opened to visit:")
+				fmt.Fprintln(os.Stderr, "\n", authCodeURL)
+				fmt.Fprintln(os.Stderr, "\nError:", be)
 			} else {
-				fmt.Println("Your browser has been opened to visit:")
-				fmt.Println("\n", authCodeURL)
+				fmt.Fprintln(os.Stderr, "Your browser has been opened to visit:")
+				fmt.Fprintln(os.Stderr, "\n", authCodeURL)
 			}
 		}
 

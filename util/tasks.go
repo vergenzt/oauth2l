@@ -22,6 +22,7 @@ import (
 	"io/ioutil"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"cloud.google.com/go/auth"
@@ -121,7 +122,7 @@ func CurlContext(ctx context.Context, settings *Settings, taskSettings *TaskSett
 func Info(token string) int {
 	info, err := getTokenInfo(token)
 	if err != nil {
-		fmt.Print(err)
+		fmt.Fprint(os.Stderr, err)
 	} else {
 		fmt.Println(info)
 	}
@@ -145,7 +146,7 @@ func Test(token string) int {
 func Reset() {
 	err := ClearCache()
 	if err != nil {
-		fmt.Print(err)
+		fmt.Fprint(os.Stderr, err)
 	}
 }
 
@@ -184,7 +185,7 @@ func fetchToken(ctx context.Context, settings *Settings, taskSettings *TaskSetti
 		if taskSettings.AuthType == "sso" {
 			token, err = SSOAuthFetch(taskSettings.SsoCli, settings.Email, settings.Scope)
 			if err != nil {
-				fmt.Println(err)
+				fmt.Fprintln(os.Stderr, err)
 				return nil
 			}
 		} else {
@@ -203,27 +204,27 @@ func fetchToken(ctx context.Context, settings *Settings, taskSettings *TaskSetti
 			}
 			token, err = FetchAuthToken(ctx, fetchSettings)
 			if err != nil {
-				fmt.Println(err)
+				fmt.Fprintln(os.Stderr, err)
 				return nil
 			}
 		}
 		if settings.ServiceAccount != "" {
 			token, err = GenerateServiceAccountAuthToken(ctx, token.Value, settings.ServiceAccount, settings.Scope)
 			if err != nil {
-				fmt.Println(err)
+				fmt.Fprintln(os.Stderr, err)
 				return nil
 			}
 		}
 		if settings.Sts {
 			token, err = StsAuthExchange(ctx, token.Value, EncodeClaims(settings))
 			if err != nil {
-				fmt.Println(err)
+				fmt.Fprintln(os.Stderr, err)
 				return nil
 			}
 		}
 		err = InsertAuthCache(settings, token)
 		if err != nil {
-			fmt.Println(err)
+			fmt.Fprintln(os.Stderr, err)
 			return nil
 		}
 	}

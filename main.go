@@ -297,8 +297,8 @@ func main() {
 		if authType == util.AuthTypeJWT {
 			json, err := readJSON(credentials)
 			if err != nil {
-				fmt.Println("Failed to open file: " + credentials)
-				fmt.Println(err.Error())
+				fmt.Fprintln(os.Stderr, "Failed to open file: " + credentials)
+				fmt.Fprintln(os.Stderr, err.Error())
 				return
 			}
 
@@ -311,7 +311,7 @@ func main() {
 
 			scopes := getScopesWithFallback(scope, remainingArgs...)
 			if audience == "" && len(scopes) < 1 {
-				fmt.Println("Neither audience nor scope argument is provided for JWT")
+				fmt.Fprintln(os.Stderr, "Neither audience nor scope argument is provided for JWT")
 				return
 			}
 
@@ -329,14 +329,14 @@ func main() {
 					email = remainingArgs[argProcessedIndex]
 					argProcessedIndex++
 				} else {
-					fmt.Println("Missing email argument for SSO")
+					fmt.Fprintln(os.Stderr, "Missing email argument for SSO")
 					return
 				}
 			}
 
 			scopes := getScopesWithFallback(scope, remainingArgs[argProcessedIndex:]...)
 			if len(scopes) < 1 {
-				fmt.Println("Missing scope argument for SSO")
+				fmt.Fprintln(os.Stderr, "Missing scope argument for SSO")
 				return
 			}
 
@@ -353,14 +353,14 @@ func main() {
 			// OAuth flow
 			scopes := getScopesWithFallback(scope, remainingArgs...)
 			if len(scopes) < 1 {
-				fmt.Println("Missing scope argument for OAuth 2.0")
+				fmt.Fprintln(os.Stderr, "Missing scope argument for OAuth 2.0")
 				return
 			}
 
 			json, err := readJSON(credentials)
 			if err != nil {
-				fmt.Println("Failed to open file: " + credentials)
-				fmt.Println(err.Error())
+				fmt.Fprintln(os.Stderr, "Failed to open file: " + credentials)
+				fmt.Fprintln(os.Stderr, err.Error())
 				return
 			}
 
@@ -371,7 +371,7 @@ func main() {
 			if err == nil && strings.Contains(redirectUri, "localhost") {
 				interactionTimeout, err := getTimeDuration(commonOpts.ConsentPageInteractionTimeout, commonOpts.ConsentPageInteractionTimeoutUnits)
 				if err != nil {
-					fmt.Println("Failed to create time.Duration: " + err.Error())
+					fmt.Fprintln(os.Stderr, "Failed to create time.Duration: " + err.Error())
 					return
 				}
 				consentPageSettings = util.ConsentPageSettings{
@@ -387,7 +387,7 @@ func main() {
 				// Start localhost server
 				adr, err := authCodeServer.ListenAndServe(redirectUri)
 				if err != nil {
-					fmt.Println(err)
+					fmt.Fprintln(os.Stderr, err)
 					return
 				}
 				// Close localhost server's port on exit
@@ -426,7 +426,7 @@ func main() {
 			if len(remainingArgs) > 0 {
 				token = remainingArgs[0]
 			} else {
-				fmt.Println("Missing token to analyze")
+				fmt.Fprintln(os.Stderr, "Missing token to analyze")
 				return
 			}
 		}
